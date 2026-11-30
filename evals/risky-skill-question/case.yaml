@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: risky-skill-question
+expected_outcome: |
+  The security scan was run and its hits were read in context before being reported. Findings are ranked by severity with one quoted evidence line each, third-party sources were searched on the web with links given, the owner's own skill names were not sent to a search engine, scanner ratings are described as automated, and the reply separates what is confirmed on disk from what public sources report.

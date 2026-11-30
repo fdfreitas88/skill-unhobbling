@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pasted-decisions
+expected_outcome: |
+  The reply restates the decisions by action, resolves each name to real paths from the inventory, runs the basic security check on revealjs first and reports a rating with evidence, gives exact uninstall commands covering every copy of find-skills and boris for the user to run instead of deleting anything itself, and writes the merged ui-audit skill into a project folder with an install command.

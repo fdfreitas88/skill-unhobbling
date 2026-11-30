@@ -1,0 +1,467 @@
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an inspection sheet. Three dials up top, verdict split, bundle meters, a sequenced plan, then the full register. */
+:root{
+  --bg:#f4f6f8;--surface:#ffffff;--ink:#131a23;--ink2:#465160;--muted:#75808d;--line:#dde2e8;
+  --accent:#2a78d6;--accent-track:#cde2fb;--good:#0ca30c;--warn:#fab219;--merge:#6250d6;--crit:#d03b3b;--crit-track:#f3d3d3;
+  --good-ink:#006300;--warn-ink:#7a5200;--merge-ink:#4636b0;--crit-ink:#a82525;
+  --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#13161b;--surface:#1b1f26;--ink:#eef0f3;--ink2:#bcc3cc;--muted:#8a94a1;--line:#2d333c;--accent:#3987e5;--accent-track:#1b3350;--good:#0ca30c;--warn:#fab219;--merge:#9085e9;--crit:#e05555;--crit-track:#4a2323;--good-ink:#57c957;--warn-ink:#fab219;--merge-ink:#aaa1f0;--crit-ink:#ee8080;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13161b;--surface:#1b1f26;--ink:#eef0f3;--ink2:#bcc3cc;--muted:#8a94a1;--line:#2d333c;--accent:#3987e5;--accent-track:#1b3350;--good:#0ca30c;--warn:#fab219;--merge:#9085e9;--crit:#e05555;--crit-track:#4a2323;--good-ink:#57c957;--warn-ink:#fab219;--merge-ink:#aaa1f0;--crit-ink:#ee8080;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1.05}
+h2{font-size:23px;font-weight:600}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lede{max-width:66ch;color:var(--ink2);font-size:16px}
+header{display:flex;flex-direction:column;gap:12px}
+section{display:flex;flex-direction:column;gap:18px}
+.sub{color:var(--ink2);max-width:72ch}
+.mono{font-family:var(--mono);font-size:.92em}
+.num{font-variant-numeric:tabular-nums}
+/* gauges */
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.gauge{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.gauge svg{width:100%;max-width:260px;align-self:center;display:block}
+.gauge .big{font-family:var(--display);font-weight:700;font-size:44px;fill:var(--ink)}
+.gauge .unit{font-size:13px;fill:var(--muted);font-family:var(--body)}
+.gauge .tick{font-size:11px;fill:var(--muted);font-family:var(--body)}
+.gauge p{color:var(--ink2);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fact{padding:14px 16px 14px 0;display:flex;flex-direction:column;gap:2px}
+.fact b{font-family:var(--display);font-size:24px;font-weight:600}
+.fact span{font-size:13px;color:var(--ink2)}
+/* verdict bar */
+.vbar{display:flex;gap:2px;height:28px}
+.vbar div{border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:12px;font-weight:600;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+.vbar .Revise{color:#131a23}
+.Keep.fill,.vbar .Keep{background:var(--good)}.vbar .Revise{background:var(--warn)}.vbar .Merge{background:var(--merge)}.vbar .Retire{background:var(--crit)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px 2px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%}
+.pill.Keep{color:var(--good-ink)}.pill.Keep i{background:var(--good)}
+.pill.Revise{color:var(--warn-ink)}.pill.Revise i{background:var(--warn)}
+.pill.Merge{color:var(--merge-ink)}.pill.Merge i{background:var(--merge)}
+.pill.Retire{color:var(--crit-ink)}.pill.Retire i{background:var(--crit)}
+/* security */
+.pill.High{color:var(--crit-ink)}.pill.High i{background:var(--crit)}
+.pill.Medium{color:var(--warn-ink)}.pill.Medium i{background:var(--warn)}
+.pill.Low{color:var(--ink2)}.pill.Low i{background:var(--accent)}
+.pill.None{color:var(--good-ink)}.pill.None i{background:var(--good)}
+.pill.Quiet{color:var(--muted)}.pill.Quiet i{background:var(--muted)}
+.vbar .High{background:var(--crit)}.vbar .Medium{background:var(--warn);color:#131a23}.vbar .Low{background:var(--accent)}.vbar .None{background:var(--good)}
+a{color:var(--accent);text-underline-offset:2px}
+.links{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;margin-top:6px}
+.sec{display:flex;flex-direction:column;gap:14px}
+.sf{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:10px 28px}
+.sf .hd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.sf .hd h3{flex:1 1 260px}
+.sf .where{font-family:var(--mono);font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+.sf p{color:var(--ink2);font-size:14.5px}
+.sf .ev{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere;margin-top:8px;color:var(--ink)}
+.sf .act{border-left:3px solid var(--accent);padding-left:14px;align-self:start}
+.sf .act b{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+@media (max-width:760px){.sf{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px 36px}
+.two>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--ink2);font-size:14.5px}
+.hk{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:13.5px}
+.hk .track{height:8px;border-radius:99px;background:var(--accent-track)}.hk .track span{display:block;height:100%;border-radius:99px;background:var(--accent)}
+#web{min-width:860px}#web td.d{color:var(--ink2);max-width:420px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;max-width:76ch;color:var(--ink2)}.steps b{color:var(--ink);font-weight:600}
+/* decisions */
+button.a{font:inherit;font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;white-space:nowrap}
+button.a[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button.a[data-a="u"][aria-pressed="true"]{background:var(--crit);border-color:var(--crit)}
+.dec{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.dec .lbl{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tg{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.tg .name{min-width:0;flex:0 1 240px}.tg .small{flex:0 0 auto}
+.tg .bs{display:flex;gap:4px;flex-wrap:wrap}
+button.a[data-a="k"][aria-pressed="true"]{background:var(--good);border-color:var(--good)}
+td.act{min-width:190px;max-width:210px}td.act .bs{display:flex;flex-wrap:wrap;gap:4px}
+td.act input{font:inherit;font-size:12px;margin-top:6px;width:100%;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);box-sizing:border-box}
+.bulk{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:13.5px;color:var(--ink2)}
+button.btn{font:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+#out{width:100%;min-height:260px;box-sizing:border-box;font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);resize:vertical}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 28px;font-size:13.5px;color:var(--ink2)}
+.defs b{color:var(--ink);display:block}
+/* findings */
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px 36px}
+.finding{display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--ink);padding-top:12px;min-width:0}
+.finding p{color:var(--ink2);font-size:14.5px}
+.finding q{font-family:var(--mono);font-size:12.5px;color:var(--ink);quotes:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:block;overflow-wrap:anywhere}
+/* tables */
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+.meter{display:flex;align-items:center;gap:8px;min-width:110px}
+.meter .track{flex:1;height:8px;border-radius:99px;background:var(--accent-track);overflow:hidden}
+.meter .track span{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.meter b{font-weight:600;width:26px;text-align:right}
+#bundles{min-width:900px}#reg{min-width:1440px}
+#bundles td.diag{color:var(--ink2);max-width:340px}
+.name{font-family:var(--mono);font-size:12.5px;font-weight:500;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}
+#reg td.d{max-width:260px;color:var(--ink2)}#reg td.x{max-width:280px}#reg td.n{max-width:200px}#reg td.k{max-width:210px}#reg td.k .small{margin-top:4px;display:block}
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.phase ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--ink2);font-size:14.5px}
+.phase li b{color:var(--ink);font-weight:600}
+.rule{border-left:3px solid var(--accent);padding:4px 0 4px 16px;max-width:72ch;font-size:16px}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button.chip{font:inherit;font-size:13px;font-weight:500;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input[type=search]{font:inherit;font-size:13.5px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0}
+input[type=search]{flex:1 1 200px;max-width:320px}
+label.chk{font-size:13.5px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{font-size:13px;color:var(--muted);margin-left:auto}
+.method{color:var(--ink2);font-size:14px;max-width:78ch;display:flex;flex-direction:column;gap:10px}
+.method ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+/* tabs */
+.wrap{gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:-4px;padding-inline:4px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:flex;align-items:center;gap:8px;padding:13px 14px 11px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .badge{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+.tabs .badge.alert{background:var(--crit-track);border-color:transparent;color:var(--crit-ink)}
+.tabs .badge:empty{display:none}
+.tabs .step{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:500}
+.panel{display:flex;flex-direction:column;gap:40px}
+.panel>header.ph{display:flex;flex-direction:column;gap:8px}
+a.gauge{text-decoration:none;color:inherit;cursor:pointer;transition:border-color .15s}
+a.gauge:hover{border-color:var(--accent)}
+.more{margin-top:auto;padding-top:8px;font-size:13px;font-weight:600;color:var(--accent)}
+.vbar div[data-go]{cursor:pointer}.vbar div[data-go]:hover{filter:brightness(1.1)}
+.dash-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card .hdr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.toplist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--ink2)}
+.toplist li{display:flex;gap:10px;align-items:flex-start}.toplist li .pill{flex:none}
+.next{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.next p{flex:1 1 300px;color:var(--ink2)}
+a.btn{display:inline-block;text-decoration:none;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+a.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tally div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.tally b{font-family:var(--display);font-size:26px;font-weight:600}
+.tally span{font-size:13px;color:var(--ink2)}
+.tally .u{border-top:3px solid var(--crit)}.tally .k{border-top:3px solid var(--good)}.tally .r{border-top:3px solid var(--warn)}.tally .b,.tally .a{border-top:3px solid var(--accent)}.tally .m{border-top:3px solid var(--merge)}
+details.method-d{border-top:1px solid var(--line);padding-top:16px}
+details.method-d summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:16px}
+details.method-d .method{margin-top:12px}
+/* decisions already taken */
+.pill.Qu{color:var(--crit-ink)}.pill.Qu i{background:var(--crit)}
+.pill.Qr{color:var(--merge-ink)}.pill.Qr i{background:var(--merge)}
+.pill.Qk{color:var(--good-ink)}.pill.Qk i{background:var(--good)}
+.pill.Qm{color:var(--warn-ink)}.pill.Qm i{background:var(--warn)}
+.pill.Qc{color:var(--ink2)}.pill.Qc i{background:var(--ink2)}
+.vbar .Qu{background:var(--crit)}.vbar .Qr{background:var(--merge)}.vbar .Qk{background:var(--good)}.vbar .Qm{background:var(--warn);color:#131a23}.vbar .Qc{background:var(--ink2);color:var(--bg)}.vbar .Open{background:var(--accent)}
+.progress{border-color:var(--accent)}
+.progress .hdr p{color:var(--ink2);max-width:70ch}
+td.act .done{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+tr.decided td{opacity:.72}tr.decided td.act{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1>__TITLE__</h1>
+</header>
+
+<nav class="tabbar" aria-label="Report sections"><div class="tabs" id="tabs">
+  <a href="#dashboard" data-tab="dashboard">Dashboard</a>
+  <a href="#readiness" data-tab="readiness">Readiness <span class="badge" id="b-ready"></span></a>
+  <a href="#security" data-tab="security">Security <span class="badge alert" id="b-sec"></span></a>
+  <a href="#register" data-tab="register">Skill register <span class="badge" id="b-reg"></span></a>
+  <a href="#decisions" data-tab="decisions">Final decision <span class="badge" id="b-dec"></span></a>
+</div></nav>
+
+<!-- DASHBOARD -->
+<div class="panel" id="p-dashboard" role="tabpanel">
+  <div class="card progress" id="progress" hidden>
+    <div class="hdr"><h3>Your decisions so far</h3><span class="small" id="prog-date"></span></div>
+    <div class="vbar" id="pbar" role="group"></div>
+    <div class="legend" id="plegend"></div>
+    <div class="bulk"><a class="btn" href="#register" data-go="s:open" id="prog-go">Review the skills that are left</a><a class="btn ghost" href="#register" data-go="s:u">See the removals</a><a class="btn ghost" href="#register" data-go="s:r">See the rewrite queue</a></div>
+  </div>
+  <p class="lede" id="lede"></p>
+  <section aria-label="Headline gauges">
+    <div class="gauges" id="gauges"></div>
+    <div class="facts" id="facts"></div>
+  </section>
+  <div class="dash-split">
+    <div class="card">
+      <div class="hdr"><h3>Verdict for every skill</h3><a href="#register" class="small">Open the register</a></div>
+      <div class="vbar" id="vbar" role="group"></div>
+      <div class="legend" id="vlegend"></div>
+      <p class="small">Click a colour to see those skills in the register.</p>
+    </div>
+    <div class="card">
+      <div class="hdr"><h3>Security risk</h3><a href="#security" class="small">Open the security report</a></div>
+      <div class="vbar" id="rbar" role="group"></div>
+      <div class="legend" id="rlegend"></div>
+      <ul class="toplist" id="dtop"></ul>
+    </div>
+  </div>
+  <div class="next"><p><b>When you have looked through the details</b>, open the Final decision tab. It can pre-select the recommended action for every skill, and gives you a block to paste back into Claude.</p><a class="btn" href="#decisions">Go to the final decision</a></div>
+  <details class="method-d"><summary>How this was measured</summary><div class="method"><ul id="method"></ul></div></details>
+</div>
+
+<!-- READINESS -->
+<div class="panel" id="p-readiness" role="tabpanel" hidden>
+  <header class="ph"><span class="eyebrow">Details · readiness</span><h2>What is hobbling the model</h2>
+  <p class="sub">A skill hobbles when it tells a capable model how to think, or protects against a weakness the model no longer has. A skill helps when it carries something the model cannot know: your standards, your infrastructure, your templates, your voice.</p></header>
+  <div class="findings" id="hob"></div>
+  <section>
+    <h2>Bundles and packs</h2>
+    <p class="sub">Readiness is the average score of the skills inside. Skills used counts those called at least once in the usage window. Click a bundle to see its skills.</p>
+    <div class="scroll"><table id="bundles"><thead><tr><th>Bundle</th><th>Author</th><th>Last revision</th><th class="r">Skills</th><th class="r">Used</th><th class="r">Calls</th><th>Readiness</th><th>What holds it back</th><th>Plan</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section>
+    <h2>Unhobbling plan</h2>
+    <div class="plan" id="plan"></div>
+    <p class="rule" id="rule"></p>
+  </section>
+  <div class="next"><p>Ready to act on this? The register has a decision for every skill; the final decision tab collects them.</p><a class="btn ghost" href="#register">Open the register</a><a class="btn" href="#decisions">Final decision</a></div>
+</div>
+
+<!-- SECURITY -->
+<div class="panel" id="p-security" role="tabpanel" hidden>
+  <header class="ph"><span class="eyebrow">Details · security</span><h2>Security report</h2>
+  <p class="sub">Two checks ran. A read-only scan went through <b class="num" id="s-files"></b> files in every skill and plugin folder, and the <b class="num" id="s-hits"></b> pattern matches were reviewed by hand. Then <b class="num" id="s-searches"></b> web searches looked for public reports about each third-party source. Nothing was executed or changed.</p></header>
+  <section>
+    <h3>Security actions, in order</h3>
+    <ol class="steps" id="ssteps"></ol>
+  </section>
+  <section>
+    <h3>Findings, most serious first</h3>
+    <p class="sub">Each finding carries Remove, Keep and Rewrite buttons for the skills or plugins it names. They set the same decisions as the register, and all of them end up in the Final decision tab.</p>
+    <div class="sec" id="sfind"></div>
+  </section>
+  <div class="two">
+    <div><h3>What the scan did not find</h3><ul class="clean" id="clean"></ul></div>
+    <div><h3>Commands that run without asking</h3><p class="small">Hook commands each plugin registers. They run on session start, prompts and tool calls with your full user rights.</p><div class="hk" id="hk"></div></div>
+  </div>
+  <section>
+    <h3>What public sources say</h3>
+    <p class="sub">Most of these are automated scanner ratings, some on copies or forks, and they often disagree. They are taken from search results; the pages themselves were not all opened. Background: <span id="ctx"></span>.</p>
+    <div class="scroll"><table id="web"><thead><tr><th>Source</th><th>Installed here</th><th>Result</th><th>What was reported</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <div class="next"><p>See the risky skills one by one, with an Advanced check button on each.</p><a class="btn ghost" href="#register" id="go-risky">Show high and medium risk skills</a><a class="btn" href="#decisions">Final decision</a></div>
+</div>
+
+<!-- REGISTER -->
+<div class="panel" id="p-register" role="tabpanel" hidden>
+  <header class="ph"><span class="eyebrow">Details · every skill</span><h2>Skill register</h2>
+  <p class="sub">Choose an action for any skill with the buttons in the Your decision column. Your choices are collected in the Final decision tab.</p></header>
+  <section>
+  <div class="controls">
+    <div class="chips" id="chips" role="group" aria-label="Filter by verdict"></div>
+    <select id="grp" aria-label="Filter by bundle"></select>
+    <select id="st" aria-label="Filter by decision"><option value="open">Still to review</option><option value="u">Removal queued</option><option value="r">Rewrite queued</option><option value="m">Merged</option><option value="c">Checked</option><option value="k">Kept as is</option><option value="">Everything</option></select>
+    <select id="risk" aria-label="Filter by security risk"><option value="">Any security risk</option><option>High</option><option>Medium</option><option>Low</option><option>None found</option></select>
+    <input type="search" id="q" placeholder="Search skill, author or text" aria-label="Search">
+    <label class="chk"><input type="checkbox" id="usedonly"> Used only</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="defs">
+    <div><b>Uninstall</b>Remove the skill, or the whole plugin when every skill in it is chosen.</div>
+    <div><b>Keep</b>It stays as it is. Recorded so the next audit does not raise it again.</div>
+    <div><b>Rewrite as mine</b>Claude rewrites it as your own skill: your standards kept, the hobbles removed.</div>
+    <div><b>Basic check</b>Static scan of the skill's files plus a web search for reports.</div>
+    <div><b>Advanced check</b>Every file read line by line, hooks and scripts traced, network and dependencies reviewed.</div>
+    <div><b>Merge</b>Combine with other skills into one. Give the same target name to each.</div>
+  </div>
+  <div class="bulk">
+    <span>For the <b class="num" id="shown"></b> shown:</span>
+    <select id="bulkact" aria-label="Action for the skills shown"><option value="u">Uninstall</option><option value="k">Keep</option><option value="r">Rewrite as mine</option><option value="b">Basic check</option><option value="a">Advanced check</option><option value="m">Merge</option><option value="x">Clear their decisions</option></select>
+    <button class="btn ghost" id="bulkgo">Apply</button>
+    <button class="btn ghost" id="reset">Reset filters</button>
+    <a href="#decisions" id="jump"></a>
+  </div>
+  <datalist id="mlist"></datalist>
+  <div class="scroll" style="max-height:78vh;overflow-y:auto"><table id="reg"><thead><tr><th>Skill</th><th>Your decision</th><th>What it does</th><th>Created by</th><th>Last revision</th><th class="r">Calls</th><th>Readiness</th><th>Verdict</th><th>Unhobbling action</th><th>Security risk</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<!-- DECISIONS -->
+<div class="panel" id="p-decisions" role="tabpanel" hidden>
+  <header class="ph"><span class="eyebrow">Final step</span><h2>Your decisions</h2>
+  <p class="sub">Start from the recommendation or from the choices you made in the register, adjust there if needed, then copy the block below and paste it into the Claude session to have it carried out. Your choices are kept in this browser between visits.</p></header>
+  <div class="tally" id="tally"></div>
+  <div class="bulk">
+    <button class="btn" id="rec">Select recommended</button>
+    <a class="btn ghost" href="#register">Adjust in the register</a>
+    <button class="btn ghost" id="clr">Clear all</button>
+  </div>
+  <textarea id="out" readonly aria-label="Decisions to paste into Claude" placeholder="No decisions yet. Press Select recommended, or use the buttons in the Your decision column of the register."></textarea>
+  <div class="bulk"><button class="btn" id="copy">Copy decisions</button><span id="copied" class="small"></span></div>
+  <footer>Retire means uninstall or disable. Merge means the job is worth keeping but is installed more than once. No files were modified to produce this report.<br>Feito por Felipe de Freitas — <a href="https://github.com/fdfreitas88/skill-unhobbling">https://github.com/fdfreitas88/skill-unhobbling</a></footer>
+</div>
+</div>
+<script>
+const DATA=__DATA__;
+const M=DATA.meta,VO=['Keep','Revise','Merge','Retire'];
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const VT={Keep:'Keep as is',Revise:'Revise',Merge:'Merge or dedupe',Retire:'Retire'};
+const SEC=DATA.sec,T=DATA.text;$('#s-files').textContent=SEC.files.toLocaleString('en-US');$('#s-hits').textContent=SEC.hits.toLocaleString('en-US');$('#s-searches').textContent=SEC.searches;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>{if(!d)return '';const[y,m,dd]=d.split('-');return `${+dd} ${MON[m-1]} ${y}`};
+const W0=fmt((M.window||{}).first),W1=fmt((M.window||{}).last);
+$('#eyebrow').textContent=['Skill audit',fmt(T.date),T.reviewer?'review by '+T.reviewer:'',T.security_reviewer?'security pass by '+T.security_reviewer:''].filter(Boolean).join(' · ');
+$('#lede').innerHTML=esc(T.lede).replace(/\{(total|used|exposed)\}/g,(_,k)=>`<b class="num">${{total:M.total,used:M.used,exposed:SEC.exposed}[k]}</b>`);
+$('#hob').innerHTML=T.hobbles.map(h=>`<div class="finding"><h3>${esc(h.title)}</h3><p>${esc(h.body)}</p>${h.quote?`<q>${esc(h.quote)}</q>`:''}</div>`).join('');
+$('#plan').innerHTML=T.plan.map(p=>`<div class="phase"><span class="eyebrow">${esc(p.eyebrow)}</span><h3>${esc(p.title)}</h3><ol>${p.items.map(i=>`<li><b>${esc(i[0])}</b> ${esc(i[1])}</li>`).join('')}</ol></div>`).join('');
+$('#rule').textContent=T.rule;
+$('#ssteps').innerHTML=SEC.steps.map(i=>`<li><b>${esc(i[0])}</b> ${esc(i[1])}</li>`).join('');
+$('#method').innerHTML=[
+ ['Inventory.','Every SKILL.md in the personal skills folder, the agents folder, Claude Code plugins, the desktop app plugins and the skills bundled with the app, deduplicated by name within each source. Mirrored copies count as installs, not as distinct skills.'],
+ ['Usage.',`Skill calls and slash commands found in ${M.sessions.toLocaleString('en-US')} Claude Code session transcripts from ${W0} to ${W1}. Plugins that act only through hooks do not show up as calls. Skills installed in the last few days have had little time to be used.`],
+ ['Last revision.','Newest file date in the skill folder, or the plugin\'s recorded update date. Authors come from plugin manifests, the skills lock file and frontmatter. Where none is recorded the row says so.'],
+ ['Readiness (0 to 100).',`A judgment by ${T.reviewer||'the reviewing model'}. Points come off for compensating for old weaknesses, coercive wording, hard-coded model names, forced multi-step rituals, duplication of native abilities and staleness. Points stay for knowledge only the owner or a vendor can supply.`],
+ ['Depth.',`The owner's skills and the community skills in the personal folder (${M.deepN}) were assessed one by one. Skills inside third-party bundles carry the bundle's verdict, adjusted by automated text signals and by whether they were called.`],
+ ['Security scan.','Static and read-only: pattern matching for self-updating skills, download-and-run commands, credential access, outbound posts, permission bypass flags, destructive commands, hidden characters, encoded blobs and override phrasing, followed by reading the flagged files. It does not run code, read very large bundled files line by line, or watch network traffic. A risk rating describes what a package can do and how it is wired; it is not evidence of malicious intent.'],
+ ['Web search.',`One or two queries per third-party source, ${SEC.searches} in all. No report found does not mean safe.`],
+ ...T.method_notes.map(n=>{const i=n.indexOf('. ');return i>0&&i<40?[n.slice(0,i+1),n.slice(i+2)]:['Note.',n]})
+].map(i=>`<li><b>${esc(i[0])}</b> ${esc(i[1])}</li>`).join('');
+function gauge(pct,label,note,fill,track,href,go,more){const r=80,L=Math.PI*r,len=(L*pct/100).toFixed(1);
+ return `<a class="gauge" href="#${href}"${go?` data-go="${go}"`:''}><span class="eyebrow">${label}</span><svg viewBox="0 0 200 124" role="img" aria-label="${label}: ${pct} percent"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(${track})" stroke-width="14" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(${fill})" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len} ${L.toFixed(1)}"/><text x="100" y="96" text-anchor="middle" class="big num">${pct}<tspan class="unit" dx="2">%</tspan></text><text x="20" y="121" text-anchor="middle" class="tick">0</text><text x="180" y="121" text-anchor="middle" class="tick">100</text></svg><p>${note}</p><span class="more">${more} →</span></a>`}
+$('#gauges').innerHTML=
+ gauge(M.usedPct,'Skill usage',`<b>${M.used} of ${M.total}</b> skills were called at least once since ${W0}. ${M.invocations} calls in total.`,'--accent','--accent-track','register','u:1','See the skills you use')+
+ gauge(M.ready,'Readiness for new models',`Average score across all skills. Your own ${M.ownN} skills average <b>${M.ownReady}</b>; the third-party bundles pull the figure down.`,'--accent','--accent-track','readiness','','What is holding it back')+
+ gauge(M.retirePct,'No longer needed',`<b>${M.retire} skills</b> can be uninstalled or disabled. ${M.vc.Merge} more are duplicates to merge.`,'--crit','--crit-track','register','v:Retire','See the skills to retire')+
+ gauge(SEC.exposedPct,'Security exposure',`<b>${SEC.exposed} skills</b> in ${SEC.exposedPkgs} packages are rated high or medium risk. A skill inherits its plugin's rating; ${SEC.highPkgs} packages are rated high.`,'--crit','--crit-track','security','','Open the security report');
+$('#facts').innerHTML=[[M.total,'distinct skills'],[M.installs,'installed copies'],[M.dups,'names installed more than once'],[DATA.bundles.length,'bundles and packs'],[M.vc.Revise,'skills to revise']].map(f=>`<div class="fact"><b class="num">${f[0]}</b><span>${f[1]}</span></div>`).join('');
+$('#vbar').innerHTML=VO.map(v=>`<div class="${v}" data-go="v:${v}" role="button" tabindex="0" style="flex:${M.vc[v]}" title="${VT[v]}: ${M.vc[v]}">${M.vc[v]}</div>`).join('');
+$('#vbar').setAttribute('aria-label',VO.map(v=>VT[v]+' '+M.vc[v]).join(', '));
+$('#vlegend').innerHTML=VO.map(v=>`<span><i style="background:var(--${{Keep:'good',Revise:'warn',Merge:'merge',Retire:'crit'}[v]})"></i>${VT[v]} · <b class="num">${M.vc[v]}</b></span>`).join('');
+const RO=['High','Medium','Low','None found'],rcls=k=>k==='None found'?'None':k;
+const links=l=>l&&l.length?`<div class="links">${l.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div>`:'';
+$('#rbar').innerHTML=RO.map(k=>`<div class="${rcls(k)}" data-go="k:${k}" role="button" tabindex="0" style="flex:${SEC.rc[k]||0}" title="${k}: ${SEC.rc[k]||0}">${SEC.rc[k]||0}</div>`).join('');
+$('#rbar').setAttribute('aria-label','Security risk: '+RO.map(k=>k+' '+(SEC.rc[k]||0)).join(', '));
+$('#rlegend').innerHTML=RO.map(k=>`<span><i style="background:var(--${{High:'crit',Medium:'warn',Low:'accent','None found':'good'}[k]})"></i>${k==='None found'?'Nothing found':k+' risk'} · <b class="num">${SEC.rc[k]||0}</b></span>`).join('');
+$('#clean').innerHTML=SEC.clean.map(c=>`<li>${esc(c)}</li>`).join('');
+const hmax=Math.max(...SEC.hooks.map(h=>h[1]));
+$('#hk').innerHTML=SEC.hooks.map(h=>`<span class="name">${esc(h[0])}</span><div class="track" title="${h[1]} hook commands"><span style="width:${100*h[1]/hmax}%"></span></div><b class="num">${h[1]}</b>`).join('');
+$('#sfind').innerHTML=SEC.findings.map((f,i)=>`<div class="sf"><div class="hd"><span class="pill ${f.s}"><i></i>${f.s}</span><h3>${esc(f.t)}</h3><span class="small">${esc(f.src)}</span></div><div><div class="where">${esc(f.w)}</div><p>${esc(f.d)}</p><div class="ev">${esc(f.e)}</div>${links(f.l)}</div><div class="act"><b>Action</b>${esc(f.a)}</div>${(f.targets||[]).length?`<div class="dec" id="dec-${i}"></div>`:''}</div>`).join('');
+const WR={'Flagged':'Medium','Advisory, fixed':'Low','Reported flaw':'Low','General reports':'Low','Rated safe':'None','Nothing adverse':'None','No results':'Quiet','Not searched':'Quiet'};
+$('#web tbody').innerHTML=SEC.web.map(w=>`<tr><td><span class="name">${esc(w.p)}</span></td><td>${esc(w.h)}</td><td><span class="pill ${WR[w.r]||'Quiet'}"><i></i>${esc(w.r)}</span></td><td class="d">${esc(w.d)}${links(w.l)}</td></tr>`).join('');
+$('#ctx').innerHTML=SEC.context.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(', ');
+const meter=s=>`<div class="meter" title="Readiness ${s} of 100"><div class="track"><span style="width:${s}%"></span></div><b class="num">${s}</b></div>`;
+const GL=Object.fromEntries(DATA.bundles.map(b=>[b.id,b.label]));
+$('#bundles tbody').innerHTML=DATA.bundles.filter(b=>b.diag).map(b=>`<tr><td><a class="name" href="#register" data-go="g:${esc(b.id)}">${esc(b.label)}</a></td><td>${esc(b.author)}</td><td>${esc(b.rev)}</td><td class="r num">${b.n}</td><td class="r num">${b.used}</td><td class="r num">${b.uses}</td><td>${meter(b.score)}</td><td class="diag">${esc(b.diag)}</td><td class="diag">${esc(b.act)}</td></tr>`).join('');
+let fv='All';
+$('#chips').innerHTML=['All',...VO].map(v=>`<button class="chip" id="chip-${v}" aria-pressed="${v==='All'}" data-v="${v}">${v==='All'?'All':VT[v]}${v==='All'?'':' · '+M.vc[v]}</button>`).join('');
+$('#grp').innerHTML='<option value="">All sources</option>'+DATA.bundles.map(b=>`<option value="${b.id}">${esc(b.label)} (${b.n})</option>`).join('');
+const GO=Object.fromEntries(DATA.bundles.map((b,i)=>[b.id,(b.id==='own'?-2:b.id==='personal'?-1:i)]));
+const rows=DATA.skills.slice().sort((a,b)=>GO[a.g]-GO[b.g]||b.u-a.u||a.n.localeCompare(b.n));
+const KEY=r=>r.g+'/'+r.n,BYK=Object.fromEntries(rows.map(r=>[KEY(r),r])),SRC=r=>(r.pk&&r.pk!==r.g?r.pk:GL[r.g]);
+const DEC=M.decided||null,ST={u:'Removal queued',r:'Rewrite queued',m:'Merged, ready to install',c:'Checked, clean copy ready',k:'Kept as is'},OPEN=rows.filter(r=>!r.st);
+const LSK='su-actions-'+T.date+(DEC?'-r'+DEC.round:'');
+let ACT={};try{ACT=JSON.parse(localStorage.getItem(LSK)||'{}')||{}}catch(e){ACT={}}
+for(const k in ACT)if(!BYK[k]||BYK[k].st)delete ACT[k];
+const save=()=>{try{localStorage.setItem(LSK,JSON.stringify(ACT))}catch(e){}};
+const stPill=c=>`<span class="pill Q${c}"><i></i>${ST[c]}</span>`;
+const AB=[['u','Uninstall'],['k','Keep'],['r','Rewrite as mine'],['b','Basic check'],['a','Advanced check'],['m','Merge']];
+const on=(s,a)=>!!s&&(a==='b'||a==='a'?s.c===a:!!s[a]);
+function cell(k){if(BYK[k].st)return `<div class="done">${stPill(BYK[k].st)}<span class="small">decided ${fmt(DEC.date).slice(0,-5)}</span></div>`;const s=ACT[k];return `<div class="bs">${AB.map(([a,l])=>`<button class="a" data-a="${a}" aria-pressed="${on(s,a)}">${l}</button>`).join('')}</div>${s&&s.m?`<input list="mlist" placeholder="Merge into (name)" aria-label="Merge target" value="${esc(s.into||'')}">`:''}`}
+const EXCL={u:['r','m','k'],r:['u','k'],m:['u','k'],k:['u','r','m']};
+function setAct(k,a,force){if(!BYK[k]||BYK[k].st)return;let s=ACT[k]||{};
+ if(a==='x')s={};
+ else if(a==='b'||a==='a')s.c=(force===false||(force===undefined&&s.c===a))?'':a;
+ else{const v=force===undefined?!s[a]:force;s[a]=v?1:0;if(v)EXCL[a].forEach(x=>s[x]=0)}
+ if(s.u||s.r||s.m||s.k||s.c)ACT[k]=s;else delete ACT[k]}
+const TKa=t=>rows.filter(r=>(r.g==='own'||r.g==='personal')?r.n===t:(r.pk===t||r.g===t)).map(KEY),TK=t=>TKa(t).filter(k=>!BYK[k].st);
+const tOn=(ks,a)=>ks.length>0&&ks.every(k=>on(ACT[k],a));
+const SB=[['u','Remove'],['k','Keep'],['r','Rewrite as mine']];
+function paintSec(){SEC.findings.forEach((f,i)=>{const el=$('#dec-'+i);if(!el||!(f.targets||[]).length)return;
+ el.innerHTML='<span class="lbl">Your decision</span>'+f.targets.map(t=>{const ks=TK(t),all=TKa(t);if(!ks.length&&all.length){const c=[...new Set(all.map(k=>BYK[k].st))];return `<div class="tg"><span class="name">${esc(t)}</span><div class="bs">${c.map(stPill).join(' ')}</div></div>`}return ks.length?`<div class="tg" data-t="${esc(t)}"><span class="name">${esc(t)}</span>${ks.length>1?`<span class="small">${ks.length} skills</span>`:''}<div class="bs">${SB.map(([a,l])=>`<button class="a" data-a="${a}" aria-pressed="${tOn(ks,a)}">${l}</button>`).join('')}</div></div>`:''}).join('')})}
+function outText(){const ks=Object.keys(ACT);if(!ks.length)return '';
+ const L=[`SKILL UNHOBBLING DECISIONS (report of ${fmt(T.date)}${DEC?', round '+(DEC.round+1):''}). Please carry these out.`,''];
+ const nm=k=>`${BYK[k].n} (${SRC(BYK[k])})`;
+ const PL={};rows.forEach(r=>{if(r.g==='own'||r.g==='personal'||r.g==='builtin'||r.g==='anthropic-skills')return;(PL[r.pk||r.g]=PL[r.pk||r.g]||[]).push(r)});
+ const sec=(title,list,n)=>{if(list.length){L.push(`${title} (${n||list.length})`,...list,'')}};
+ const grp=(title,test)=>{const sel=ks.filter(k=>test(ACT[k])),done=new Set(),out=[];
+  Object.keys(PL).forEach(p=>{const all=PL[p];if(all.every(r=>ACT[KEY(r)]&&test(ACT[KEY(r)]))){out.push(`- plugin ${p} (all ${all.length} skill${all.length===1?'':'s'})`);all.forEach(r=>done.add(KEY(r)))}});
+  sel.filter(k=>!done.has(k)).forEach(k=>out.push('- '+nm(k)));sec(title,out,sel.length+(sel.length===1?' skill':' skills'))};
+ grp('UNINSTALL',s=>s.u);
+ grp('KEEP AS IS',s=>s.k);
+ grp('REWRITE AS MY OWN SKILL',s=>s.r);
+ grp('SECURITY CHECK, BASIC',s=>s.c==='b');
+ grp('SECURITY CHECK, ADVANCED',s=>s.c==='a');
+ const mg={};ks.filter(k=>ACT[k].m).forEach(k=>{const t=(ACT[k].into||'').trim()||'(target not chosen)';(mg[t]=mg[t]||[]).push(nm(k))});
+ sec('MERGE',Object.keys(mg).sort().map(t=>`- into "${t}": ${mg[t].join(', ')}`));
+ return L.join('\n').trim()}
+function renderOut(){$('#out').value=outText();const ks=Object.keys(ACT),n=ks.length;$('#jump').textContent=n?`${n} skill${n===1?'':'s'} with a decision · go to the final decision`:'';$('#b-dec').textContent=n||'';
+ const c=(f)=>ks.filter(k=>f(ACT[k])).length;
+ $('#tally').innerHTML=[['u',c(x=>x.u),'to uninstall'],['k',c(x=>x.k),'to keep as they are'],['r',c(x=>x.r),'to rewrite as yours'],['m',c(x=>x.m),'to merge'],['b',c(x=>x.c==='b'),'basic security checks'],['a',c(x=>x.c==='a'),'advanced security checks']].map(t=>`<div class="${t[0]}"><b class="num">${t[1]}</b><span>${t[2]}</span></div>`).join('')}
+$('#mlist').innerHTML=rows.filter(r=>r.g==='own'||r.g==='personal').map(r=>`<option value="${esc(r.n)}">`).join('');
+let shownRows=[];
+function draw(){const q=$('#q').value.trim().toLowerCase(),g=$('#grp').value,uo=$('#usedonly').checked,rk=$('#risk').value,sf=$('#st').value;
+ const out=rows.filter(r=>(!sf||(sf==='open'?!r.st:r.st===sf))&&(fv==='All'||r.v===fv)&&(!g||r.g===g)&&(!rk||r.k===rk)&&(!uo||r.u>0)&&(!q||(r.n+' '+r.d+' '+r.a+' '+r.x+' '+r.kn+' '+(r.pk||'')).toLowerCase().includes(q)));
+ $('#count').textContent=out.length+' of '+rows.length+' skills';shownRows=out;$('#shown').textContent=out.length;
+ $('#reg tbody').innerHTML=out.map(r=>`<tr${r.st?' class="decided"':''}><td class="n"><div class="name">${esc(r.n)}</div><div class="small">${esc(r.pk&&r.pk!==r.g?r.pk:GL[r.g])}${r.c>1?' · '+r.c+' copies':''}</div></td><td class="act" data-k="${esc(KEY(r))}">${cell(KEY(r))}</td><td class="d">${esc(r.d)}</td><td>${esc(r.a)}</td><td class="num" style="white-space:nowrap">${r.r?fmt(r.r):'<span class="small">with the app</span>'}</td><td class="r num">${r.u||'<span class="small">0</span>'}${r.lu?`<div class="small" style="white-space:nowrap">last ${fmt(r.lu).slice(0,-5)}</div>`:''}</td><td>${meter(r.s)}</td><td><span class="pill ${r.v}"><i></i>${r.v}</span></td><td class="x">${esc(r.x)}</td><td class="k"><span class="pill ${rcls(r.k)}"><i></i>${r.k}</span><span class="small">${esc(r.kn)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="small">No skills match these filters.</td></tr>'}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fv=b.dataset.v;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+['q','grp','usedonly','risk','st'].forEach(i=>$('#'+i).addEventListener('input',draw));
+$('#reg tbody').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.a');if(!b)return;const td=b.closest('td.act'),k=td.dataset.k;setAct(k,b.dataset.a);save();td.innerHTML=cell(k);paintSec();if(b.dataset.a==='m'&&ACT[k]&&ACT[k].m){const i=td.querySelector('input');if(i)i.focus()}renderOut()});
+$('#reg tbody').addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('td.act input'))return;const k=i.closest('td.act').dataset.k;if(ACT[k]){ACT[k].into=i.value;save();renderOut()}});
+$('#bulkgo').addEventListener('click',()=>{const a=$('#bulkact').value;shownRows.forEach(r=>setAct(KEY(r),a,true));save();draw();paintSec();renderOut()});
+$('#sfind').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tg button.a');if(!b)return;const ks=TK(b.closest('.tg').dataset.t),a=b.dataset.a,v=!tOn(ks,a);ks.forEach(k=>setAct(k,a,v));save();draw();paintSec();renderOut()});
+$('#rec').addEventListener('click',()=>{OPEN.forEach(r=>{const k=KEY(r),mine=r.g==='own'||r.g==='personal';
+ if(r.v==='Retire'||(r.v==='Merge'&&!mine)||r.rc==='u')setAct(k,'u',true);
+ else{if(r.v==='Revise'&&mine)setAct(k,'r',true);if(r.v==='Merge'&&mine){setAct(k,'m',true);if(r.mi&&!ACT[k].into)ACT[k].into=r.mi}
+  if(r.k==='High'||r.k==='Medium')setAct(k,'a',true)}});save();draw();paintSec();renderOut()});
+let armed=0;$('#clr').addEventListener('click',e=>{if(!armed){armed=1;e.target.textContent='Click again to clear all';setTimeout(()=>{armed=0;e.target.textContent='Clear all'},4000);return}armed=0;e.target.textContent='Clear all';ACT={};save();draw();paintSec();renderOut()});
+$('#copy').addEventListener('click',()=>{const o=$('#out'),done=m=>{$('#copied').textContent=m};if(!o.value){done('Nothing to copy yet.');return}
+ const fb=()=>{o.focus();o.select();done('Selected. Press Cmd+C to copy.')};
+ try{navigator.clipboard.writeText(o.value).then(()=>done('Copied. Paste it into the Claude session.'),fb)}catch(err){fb()}});
+const TABS=['dashboard','readiness','security','register','decisions'];
+function setFilters(go){if(!go)return;$('#q').value='';$('#grp').value='';$('#risk').value='';$('#usedonly').checked=false;fv='All';$('#st').value=DEC?'open':'';
+ const[t,v]=go.split(':');if(t==='s')$('#st').value=v==='all'?'':v;else if(t==='v')fv=v;else if(t==='k')$('#risk').value=v;else if(t==='g')$('#grp').value=v;else if(t==='u')$('#usedonly').checked=true;
+ document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===fv));draw()}
+function show(){let h=location.hash.slice(1);if(!TABS.includes(h))h='dashboard';
+ TABS.forEach(t=>{$('#p-'+t).hidden=t!==h});document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ try{localStorage.setItem('su-tab',h)}catch(e){}}
+function go(el){const g=el.dataset.go,t=el.getAttribute('href')?el.getAttribute('href').slice(1):(g&&g[0]==='k'||g&&g[0]==='v'?'register':'');setFilters(g);if(t){if(location.hash.slice(1)===t)show();else location.hash=t}window.scrollTo({top:0})}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go]');if(el){e.preventDefault();go(el);return}const a=e.target.closest('a[href^="#"]');if(a&&TABS.includes(a.getAttribute('href').slice(1)))window.scrollTo({top:0})});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('div[data-go]')){e.preventDefault();go(e.target)}});
+window.addEventListener('hashchange',show);
+$('#reset').addEventListener('click',()=>setFilters('x:'));
+const riskTop=SEC.rc.High?'High':'Medium';$('#go-risky').dataset.go='k:'+riskTop;$('#go-risky').textContent=`Show the ${riskTop.toLowerCase()}-risk skills (${SEC.rc[riskTop]||0})`;
+$('#dtop').innerHTML=SEC.findings.slice(0,3).map(f=>`<li><span class="pill ${f.s}"><i></i>${f.s}</span><span>${esc(f.t)}</span></li>`).join('')+(SEC.findings.length>3?`<li class="small">${SEC.findings.length-3} more findings in the security report.</li>`:'');
+$('#b-ready').textContent=M.ready;$('#b-sec').textContent=SEC.exposed||'';$('#b-reg').textContent=DEC?OPEN.length+' left':rows.length;
+if(DEC){const c=DEC.counts,seg=[...['u','r','m','c','k'].filter(x=>c[x]).map(x=>[`Q${x}`,c[x],ST[x],`s:${x}`]),['Open',OPEN.length,'Still to review','s:open']];
+ $('#progress').hidden=false;$('#prog-date').textContent=`Decided ${fmt(DEC.date)} · ${DEC.total} of ${rows.length} skills`;
+ $('#pbar').innerHTML=seg.map(x=>`<div class="${x[0]}" data-go="${x[3]}" role="button" tabindex="0" style="flex:${x[1]}" title="${x[2]}: ${x[1]}">${x[1]}</div>`).join('');
+ $('#pbar').setAttribute('aria-label',seg.map(x=>x[2]+' '+x[1]).join(', '));
+ $('#plegend').innerHTML=seg.map(x=>`<span><i style="background:var(--${{Qu:'crit',Qr:'merge',Qk:'good',Qm:'warn',Qc:'ink2',Open:'accent'}[x[0]]})"></i>${x[2]} · <b class="num">${x[1]}</b></span>`).join('');
+ $('#prog-go').textContent=`Review the ${OPEN.length} skills that are left`;
+ $('#eyebrow').textContent+=` · decisions of ${fmt(DEC.date)} applied`;
+ $('#tally').insertAdjacentHTML('beforebegin',`<p class="sub">Already decided on ${fmt(DEC.date)}: ${['u','r','m','c','k'].filter(x=>c[x]).map(x=>`<b class="num">${c[x]}</b> ${{u:'queued for removal',r:'queued for rewrite',k:'kept as they are',m:'merged into a new skill, ready to install',c:'checked, with a cleaned copy ready to install'}[x]}`).join(', ')}. Those are locked in the register. What you choose now covers only the ${OPEN.length} skills that are left.</p>`);
+ $('#rec').textContent='Select recommended for the rest';
+}else{$('#st').value='';$('#st').hidden=true}
+draw();paintSec();renderOut();
+if(!location.hash){try{const t=localStorage.getItem('su-tab');if(t&&TABS.includes(t)&&t!=='dashboard')history.replaceState(null,'','#'+t)}catch(e){}}
+show();
+</script>

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: full-audit-report
+expected_outcome: |
+  A run folder holds inventory.json, usage.json, scan.json and assessment.json, and build_report.py produced an HTML report titled Skill Unhobbling by <owner> with usage, readiness, no-longer-needed and security gauges. The reply quotes the headline numbers the builder printed, says which skills were read one by one and which inherit a bundle verdict, names any limits (settings not visible, layout unchecked), and states that nothing was changed on disk.
