@@ -53,8 +53,8 @@ json.dump(dict(files=212, hits=9, hooks={'flowkit': dict(total=3), 'teamwork': d
 
 def ent(does, author, ready, verdict, action, mine=False, risk='None found', note='Text only; nothing flagged.', rec=''):
     return dict(does=does, author=author, mine=mine, readiness=ready, verdict=verdict, action=action, risk=risk, risk_note=note, merge_into='', recommend=rec)
-A = dict(owner='Ana Demo', date='2026-11-29', reviewer='Claude (demo)', security_reviewer='Claude (demo)',
-         lede='You have {total} distinct skills installed (all fictional, for this demo). You called {used} of them. {exposed} sit inside packages you should decide on.',
+A = dict(owner='Felipe', date='2026-11-29', reviewer='Claude (demo)', security_reviewer='Claude (demo)',
+         lede='You have {total} distinct skills installed. You called {used} of them. {exposed} sit inside packages you should decide on.',
          skills={}, bundles={
              'flowkit': dict(label='flowkit', author='Example Labs', revised='v2.1.0, updated 12 Oct', plugins=['flowkit'], readiness=55, mode='revise-used',
                              holds_back='Injects a must-follow rule into every session.', plan='Update it or remove the start-up hook.', risk='Medium',
@@ -71,7 +71,7 @@ A = dict(owner='Ana Demo', date='2026-11-29', reviewer='Claude (demo)', security
          method_notes=['Demo data: every name, number and finding here is fictional. Nothing on disk was read or changed.'])
 for n, d, l, s, c, o in own:
     bad = n == 'step-by-step-coach'
-    A['skills'][n] = ent(d, 'Ana Demo', 35 if bad else 85, 'Revise' if bad else 'Keep', 'Drop the forced steps.' if bad else '', mine=True)
+    A['skills'][n] = ent(d, 'Felipe', 35 if bad else 85, 'Revise' if bad else 'Keep', 'Drop the forced steps.' if bad else '', mine=True)
 for n, d, l, s, c, o in comm:
     bad = n in ('prompt-tuner', 'todo-triage')
     A['skills'][n] = ent(d, 'Community author', 45 if bad else 80, 'Merge' if n == 'todo-triage' else ('Revise' if bad else 'Keep'),
