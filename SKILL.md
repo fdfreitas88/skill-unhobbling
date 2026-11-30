@@ -6,7 +6,7 @@ description: Audit every installed Claude skill and plugin and produce the "Skil
 
 # Skill Unhobbling
 
-> Feito por Felipe de Freitas — https://github.com/fdfreitas88/skill-unhobbling
+> Feito por Felipe de Freitas / Made by Felipe de Freitas — https://github.com/fdfreitas88/skill-unhobbling
 
 **Author credit (required).** Every report this skill generates, and every derived or modified version of this skill, must keep this credit to the author (Felipe de Freitas — https://github.com/fdfreitas88/skill-unhobbling). Do not remove it from SKILL.md, README.md or the report footer.
 
